@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritor</title>
+<meta name="theme-color" content="#2b579a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --desk:#e9ecf1; --bar:#fff; --line:#d5dae3; --ink:#1f2530; --muted:#667085;
+  --accent:#2b579a; --accent-soft:#dce6f5; --page:#fff; --pagetext:#1f2530; --hover:#eef1f6;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--desk:#14171c;--bar:#1e2229;--line:#333a45;--ink:#e6e9ef;--muted:#98a2b3;--accent:#7aa2e3;--accent-soft:#2a3a55;--page:#252a33;--pagetext:#e6e9ef;--hover:#2a303a}
+}
+:root[data-theme="dark"]{--desk:#14171c;--bar:#1e2229;--line:#333a45;--ink:#e6e9ef;--muted:#98a2b3;--accent:#7aa2e3;--accent-soft:#2a3a55;--page:#252a33;--pagetext:#e6e9ef;--hover:#2a303a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--bar);border-bottom:1px solid var(--line);padding:8px 12px 6px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#title{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 16px inherit;font-family:inherit;padding:4px 6px;border-radius:4px}
+#title:hover,#title:focus{background:var(--hover);outline:none}
+.status{color:var(--muted);font-size:12px;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.sep{width:1px;height:22px;background:var(--line);margin:0 5px}
+button,select,input[type=color]{font:inherit;color:var(--ink)}
+.tb{min-width:32px;height:32px;border:1px solid transparent;background:transparent;border-radius:4px;cursor:pointer;padding:0 7px;display:inline-flex;align-items:center;justify-content:center}
+.tb:hover{background:var(--hover)}
+.tb.on{background:var(--accent-soft);border-color:var(--accent)}
+.tb:focus-visible,select:focus-visible,#title:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{height:32px;border:1px solid var(--line);background:var(--bar);border-radius:4px;padding:0 4px}
+.clr{position:relative;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer}
+.clr:hover{background:var(--hover)}
+.clr b{font-size:15px;border-bottom:3px solid var(--c,#000);line-height:1}
+.clr input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.primary{background:var(--accent);color:#fff;border:0;height:32px;border-radius:4px;padding:0 12px;cursor:pointer}
+main{flex:1;min-width:0;overflow:auto;padding:24px 12px 60px}
+.wrap{flex:1;display:flex;min-height:0;position:relative}
+aside{width:250px;flex:none;background:var(--bar);border-right:1px solid var(--line);display:flex;flex-direction:column}
+aside.collapsed{display:none}
+.side-h{padding:10px 12px 6px;font-weight:600}
+#chs{flex:1;overflow:auto;list-style:none;margin:0;padding:0 6px}
+.ch{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 10px;border-radius:5px;cursor:pointer;margin-bottom:1px}
+.ch:hover{background:var(--hover)}
+.ch.cur{background:var(--accent-soft);font-weight:600}
+.ch .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .act{display:none}
+.ch.cur .act,.ch:hover .act{display:flex}
+.ch .act button{border:0;background:none;cursor:pointer;padding:2px 5px;border-radius:3px;color:var(--muted);font-size:12px}
+.ch .act button:hover{background:var(--line);color:var(--ink)}
+.addch{margin:8px;width:auto}
+#printArea{display:none}
+#page{background:var(--page);color:var(--pagetext);width:100%;max-width:816px;min-height:1056px;margin:0 auto;padding:72px 80px;
+  box-shadow:0 1px 3px rgba(0,0,0,.18),0 6px 24px rgba(0,0,0,.08);outline:none;font:12pt/1.5 Calibri,Carlito,"Segoe UI",sans-serif;overflow-wrap:break-word}
+#page:empty::before{content:"Empieza a escribir aquí…";color:var(--muted)}
+#page h1{font-size:24pt;margin:.5em 0 .3em;line-height:1.2}
+#page h2{font-size:18pt;margin:.5em 0 .3em;line-height:1.2}
+#page h3{font-size:14pt;margin:.5em 0 .3em}
+#page p,#page div{margin:0 0 .6em}
+#page blockquote{margin:.6em 0;padding-left:14px;border-left:3px solid var(--accent);color:var(--muted)}
+#page a{color:var(--accent)}
+footer{background:var(--bar);border-top:1px solid var(--line);padding:5px 14px;display:flex;gap:16px;color:var(--muted);font-size:12px;align-items:center}
+footer .sp{flex:1}
+#menu{position:absolute;right:12px;top:48px;background:var(--bar);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:4px;display:none;z-index:5;min-width:200px}
+#menu.open{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;border-radius:4px;cursor:pointer}
+#menu button:hover{background:var(--hover)}
+#install{display:none}
+@media (max-width:700px){aside{position:absolute;z-index:4;top:0;bottom:0;left:0;transform:translateX(-100%);transition:transform .15s}aside.open{transform:none;box-shadow:6px 0 24px rgba(0,0,0,.25)}aside.collapsed{display:flex}#page{padding:28px 20px;min-height:70vh}main{padding:12px 6px 60px}.hide-s{display:none}}
+@media print{
+  header,footer,#menu,.wrap{display:none!important}
+  #printArea{display:block!important;color:#000;font:12pt/1.5 Calibri,Carlito,sans-serif}
+  #printArea h1.chap{page-break-before:always}
+  #printArea h1.chap:first-child{page-break-before:avoid}
+  body{background:#fff;display:block;padding:0}
+  main{padding:0;overflow:visible}
+  #page{box-shadow:none;max-width:none;padding:0;min-height:0;color:#000;background:#fff}
+}
+@media (prefers-reduced-motion:no-preference){.tb{transition:background .12s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button class="tb" id="sideBtn" aria-label="Mostrar u ocultar capítulos" title="Capítulos">☰</button>
+    <input id="title" value="Documento sin título" aria-label="Título del documento" spellcheck="false">
+    <span class="status" id="status">Guardado</span>
+    <button class="primary" id="install">Instalar app</button>
+    <button class="tb" id="menuBtn" aria-label="Menú de archivo" aria-haspopup="true">Archivo ▾</button>
+  </div>
+  <div id="menu" role="menu">
+    <button data-a="new">Documento nuevo</button>
+    <button data-a="docx">Descargar como Word (.doc)</button>
+    <button data-a="html">Descargar como HTML</button>
+    <button data-a="txt">Descargar como texto (.txt)</button>
+    <button data-a="pdf">Imprimir / Guardar PDF (todo)</button>
+    <button data-a="theme">Cambiar tema claro/oscuro</button>
+  </div>
+  <div class="tools" role="toolbar" aria-label="Formato">
+    <button class="tb" data-c="undo" title="Deshacer (Ctrl+Z)">↶</button>
+    <button class="tb" data-c="redo" title="Rehacer (Ctrl+Y)">↷</button>
+    <span class="sep"></span>
+    <select id="block" aria-label="Estilo de párrafo">
+      <option value="p">Normal</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option><option value="blockquote">Cita</option>
+    </select>
+    <select id="font" aria-label="Fuente">
+      <option value="Calibri, Carlito, 'Segoe UI', sans-serif">Calibri</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Times New Roman', Times, serif">Times New Roman</option>
+      <option value="Arial, Helvetica, sans-serif">Arial</option>
+      <option value="'Courier New', monospace">Courier New</option>
+    </select>
+    <select id="size" aria-label="Tamaño">
+      <option>10</option><option>11</option><option selected>12</option><option>14</option><option>16</option><option>18</option><option>24</option><option>32</option>
+    </select>
+    <span class="sep"></span>
+    <button class="tb" data-c="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
+    <button class="tb" data-c="italic" title="Cursiva (Ctrl+I)"><i>K</i></button>
+    <button class="tb" data-c="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
+    <button class="tb" data-c="strikeThrough" title="Tachado"><s>T</s></button>
+    <label class="clr" title="Color de texto" style="--c:#000"><b>A</b><input type="color" id="fg" value="#000000"></label>
+    <label class="clr" title="Resaltado" style="--c:#ffe14d"><b>▮</b><input type="color" id="hl" value="#ffe14d"></label>
+    <span class="sep"></span>
+    <button class="tb" data-c="justifyLeft" title="Alinear izquierda">≡</button>
+    <button class="tb" data-c="justifyCenter" title="Centrar">☰</button>
+    <button class="tb" data-c="justifyRight" title="Alinear derecha">≣</button>
+    <button class="tb hide-s" data-c="justifyFull" title="Justificar">▤</button>
+    <span class="sep"></span>
+    <button class="tb" data-c="insertUnorderedList" title="Viñetas">• ≡</button>
+    <button class="tb" data-c="insertOrderedList" title="Numeración">1. ≡</button>
+    <button class="tb hide-s" data-c="outdent" title="Reducir sangría">⇤</button>
+    <button class="tb hide-s" data-c="indent" title="Aumentar sangría">⇥</button>
+    <span class="sep"></span>
+    <button class="tb" id="link" title="Insertar enlace">🔗</button>
+    <button class="tb" data-c="removeFormat" title="Borrar formato">Tx</button>
+  </div>
+</header>
+<div class="wrap">
+<aside id="side" aria-label="Capítulos"><div class="side-h">Capítulos</div><ul id="chs"></ul><button class="primary addch" id="addCh">+ Nuevo capítulo</button></aside>
+<main><div id="page" contenteditable="true" spellcheck="true" lang="es" aria-label="Documento" role="textbox" aria-multiline="true"></div></main>
+</div>
+<div id="printArea"></div>
+<footer>
+  <span id="words">0 palabras</span><span id="total" class="hide-s"></span>
+  <span class="sp"></span>
+  <span class="hide-s">Se guarda solo en este dispositivo</span>
+</footer>
+<script>
+const $ = s => document.querySelector(s), page = $('#page'), title = $('#title'), status = $('#status');
+const KEY = 'escritor:doc';
+document.execCommand('styleWithCSS', false, true);
+
+/* Datos: documento con capítulos */
+const uid = () => Math.random().toString(36).slice(2,9);
+let doc = {t:'Documento sin título', ch:[{id:uid(), n:'Capítulo 1', h:''}], cur:null};
+try{
+  const d = JSON.parse(localStorage.getItem(KEY)||'null');
+  if(d){ doc = d.ch ? d : {t:d.t||doc.t, ch:[{id:uid(), n:'Capítulo 1', h:d.h||''}]}; }
+  const th = localStorage.getItem('escritor:theme'); if(th) document.documentElement.dataset.theme=th;
+}catch(e){}
+if(!doc.ch.length) doc.ch=[{id:uid(), n:'Capítulo 1', h:''}];
+if(!doc.ch.some(c=>c.id===doc.cur)) doc.cur = doc.ch[0].id;
+const curCh = () => doc.ch.find(c=>c.id===doc.cur);
+const stash = () => { curCh().h = page.innerHTML; };
+const esc = t => t.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const textOf = h => { const d=document.createElement('div'); d.innerHTML=h.replace(/<\/(p|div|h\d|li|blockquote)>|<br\s*\/?>/gi,'\n'); return d.textContent; };
+const wordsOf = t => { t=t.trim(); return t ? t.split(/\s+/).length : 0; };
+
+let timer;
+function save(){
+  try{ stash(); doc.t=title.value; localStorage.setItem(KEY, JSON.stringify(doc)); status.textContent='Guardado'; }
+  catch(e){ status.textContent='No se pudo guardar'; }
+}
+function changed(){ status.textContent='Guardando…'; clearTimeout(timer); timer=setTimeout(save,600); count(); }
+function count(){
+  const w = wordsOf(page.innerText);
+  const total = doc.ch.reduce((n,c)=> n + (c.id===doc.cur ? w : wordsOf(textOf(c.h))), 0);
+  $('#words').textContent = w + (w===1?' palabra':' palabras') + ' en este capítulo';
+  $('#total').textContent = doc.ch.length>1 ? total + ' en total' : '';
+}
+
+/* Lista de capítulos */
+const side = $('#side'), list = $('#chs');
+function renderList(){
+  list.innerHTML='';
+  doc.ch.forEach((c,i)=>{
+    const li = document.createElement('li');
+    li.className = 'ch' + (c.id===doc.cur ? ' cur':'');
+    li.tabIndex = 0;
+    const n = document.createElement('span'); n.className='n'; n.textContent=c.n; li.appendChild(n);
+    const act = document.createElement('span'); act.className='act';
+    [['▲','Subir',()=>move(i,-1)],['▼','Bajar',()=>move(i,1)],['✎','Renombrar',()=>rename(c)],['✕','Eliminar',()=>del(c)]].forEach(([t,l,f])=>{
+      const b=document.createElement('button'); b.textContent=t; b.title=l; b.setAttribute('aria-label',l+' capítulo');
+      b.onclick=e=>{e.stopPropagation(); f();}; act.appendChild(b);
+    });
+    li.appendChild(act);
+    li.onclick = () => go(c.id);
+    li.ondblclick = () => rename(c);
+    li.onkeydown = e => { if(e.key==='Enter') go(c.id); };
+    list.appendChild(li);
+  });
+}
+function load(){ page.innerHTML = curCh().h; renderList(); count(); }
+function go(id){
+  if(id!==doc.cur){ stash(); doc.cur=id; load(); save(); }
+  if(matchMedia('(max-width:700px)').matches) side.classList.remove('open');
+  page.focus();
+}
+function move(i,d){
+  const j=i+d; if(j<0||j>=doc.ch.length) return;
+  [doc.ch[i],doc.ch[j]]=[doc.ch[j],doc.ch[i]]; renderList(); save();
+}
+function rename(c){
+  const n = prompt('Nombre del capítulo', c.n);
+  if(n && n.trim()){ c.n=n.trim(); renderList(); save(); }
+}
+function del(c){
+  if(doc.ch.length===1){ alert('Debe quedar al menos un capítulo.'); return; }
+  if(!confirm('¿Eliminar «'+c.n+'» y todo su texto?')) return;
+  const i = doc.ch.indexOf(c);
+  if(c.id===doc.cur){ doc.ch.splice(i,1); doc.cur = doc.ch[Math.min(i,doc.ch.length-1)].id; load(); }
+  else { stash(); doc.ch.splice(i,1); renderList(); count(); }
+  save();
+}
+$('#addCh').onclick = () => {
+  stash();
+  const c = {id:uid(), n:'Capítulo '+(doc.ch.length+1), h:''};
+  doc.ch.push(c); doc.cur=c.id; load(); save();
+  if(matchMedia('(max-width:700px)').matches) side.classList.remove('open');
+  page.focus();
+  list.lastChild.scrollIntoView({block:'nearest'});
+};
+$('#sideBtn').onclick = e => {
+  e.stopPropagation();
+  side.classList.toggle(matchMedia('(max-width:700px)').matches ? 'open' : 'collapsed');
+};
+document.querySelector('main').addEventListener('click',()=>side.classList.remove('open'));
+
+title.value = doc.t;
+load();
+page.addEventListener('input', changed);
+title.addEventListener('input', changed);
+
+/* Comandos */
+const run = (c,v=null)=>{ page.focus(); document.execCommand(c,false,v); changed(); sync(); };
+document.querySelectorAll('[data-c]').forEach(b=>{
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>run(b.dataset.c));
+});
+$('#block').onchange = e => run('formatBlock', e.target.value);
+$('#font').onchange = e => run('fontName', e.target.value);
+$('#size').onchange = e => {
+  run('fontSize','7');
+  page.querySelectorAll('font[size="7"]').forEach(f=>{ f.removeAttribute('size'); f.style.fontSize=e.target.value+'pt'; });
+  changed();
+};
+$('#fg').oninput = e => { e.target.parentNode.style.setProperty('--c',e.target.value); run('foreColor',e.target.value); };
+$('#hl').oninput = e => { e.target.parentNode.style.setProperty('--c',e.target.value); run('hiliteColor',e.target.value); };
+$('#link').onclick = () => {
+  const sel = getSelection(); const saved = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+  const url = prompt('Dirección del enlace (https://…)');
+  if(!url) return;
+  if(saved){ sel.removeAllRanges(); sel.addRange(saved); }
+  run('createLink', /^https?:|^mailto:/.test(url)?url:'https://'+url);
+};
+/* Resaltar botones activos */
+function sync(){
+  document.querySelectorAll('[data-c]').forEach(b=>{
+    try{ b.classList.toggle('on', ['bold','italic','underline','strikeThrough','justifyLeft','justifyCenter','justifyRight','justifyFull','insertUnorderedList','insertOrderedList'].includes(b.dataset.c) && document.queryCommandState(b.dataset.c)); }catch(e){}
+  });
+  const b = (document.queryCommandValue('formatBlock')||'p').toLowerCase().replace(/[<>]/g,'');
+  if([...$('#block').options].some(o=>o.value===b)) $('#block').value=b; else $('#block').value='p';
+}
+document.addEventListener('selectionchange', sync);
+page.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); save(); } });
+/* Pegar sin estilos externos pesados */
+page.addEventListener('paste', e=>{
+  const h = e.clipboardData.getData('text/html');
+  if(!h) return;
+  e.preventDefault();
+  const d = new DOMParser().parseFromString(h,'text/html');
+  d.querySelectorAll('style,script,meta,link').forEach(n=>n.remove());
+  d.querySelectorAll('*').forEach(n=>{ n.removeAttribute('class'); n.removeAttribute('id'); });
+  document.execCommand('insertHTML',false,d.body.innerHTML);
+});
+
+/* Menú Archivo */
+const menu = $('#menu');
+$('#menuBtn').onclick = e => { e.stopPropagation(); menu.classList.toggle('open'); };
+document.addEventListener('click', ()=>menu.classList.remove('open'));
+function download(name, type, content){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content],{type}));
+  a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const fname = () => (title.value.trim()||'documento').replace(/[\\/:*?"<>|]/g,'-');
+menu.addEventListener('click', e=>{
+  const a = e.target.dataset.a; if(!a) return;
+  const all = () => { stash(); const multi = doc.ch.length>1;
+    return doc.ch.map((c,i)=> (multi ? `<h1 class="chap">${esc(c.n)}</h1>` : '') + c.h).join(''); };
+  if(a==='new'){ if(confirm('¿Crear un documento nuevo? Se borrarán todos los capítulos de este dispositivo.')){ doc={t:'Documento sin título', ch:[{id:uid(), n:'Capítulo 1', h:''}]}; doc.cur=doc.ch[0].id; title.value=doc.t; load(); save(); page.focus(); } }
+  if(a==='txt'){ stash(); const multi=doc.ch.length>1; download(fname()+'.txt','text/plain;charset=utf-8', doc.ch.map(c=>(multi?c.n+'\n\n':'')+textOf(c.h).trim()).join('\n\n\n')); }
+  if(a==='html') download(fname()+'.html','text/html;charset=utf-8',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title.value)}</title></head><body>${all()}</body></html>`);
+  if(a==='docx') download(fname()+'.doc','application/msword',`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title.value)}</title><style>h1.chap{page-break-before:always}h1.chap:first-child{page-break-before:avoid}</style></head><body style="font-family:Calibri;font-size:12pt">${all()}</body></html>`);
+  if(a==='pdf'){ $('#printArea').innerHTML=all(); document.title=fname(); window.print(); document.title='Escritor'; setTimeout(()=>$('#printArea').innerHTML='',500); }
+  if(a==='theme'){ const d=document.documentElement; const dark=getComputedStyle(d).getPropertyValue('--desk').trim()==='#14171c'; d.dataset.theme=dark?'light':'dark'; try{localStorage.setItem('escritor:theme',d.dataset.theme)}catch(e){} }
+});
+
+/* Instalación como app */
+let deferred;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferred=e; $('#install').style.display='inline-block'; });
+$('#install').onclick = async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred=null; $('#install').style.display='none'; };
+window.addEventListener('appinstalled', ()=>{ $('#install').style.display='none'; });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
